@@ -1,0 +1,38 @@
+rule_files:
+  - alerts.yml
+evaluation_interval: 5s
+tests:
+  - interval: 5s
+    input_series:
+      - series: 'inference_requests_total{status="invalid"}'
+        values: '0+10x15'
+      - series: 'inference_requests_total{status="success"}'
+        values: '0+30x15'
+      - series: 'up{job="classifier"}'
+        values: '1+0x15'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: HighPredictionErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: More than 5% of predictions failed or had invalid input
+      - eval_time: 1m
+        alertname: ClassifierUnavailable
+        exp_alerts: []
+  - interval: 5s
+    input_series:
+      - series: 'up{job="classifier"}'
+        values: '0+0x15'
+    alert_rule_test:
+      - eval_time: 10s
+        alertname: ClassifierUnavailable
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: ClassifierUnavailable
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: No reachable classifier replicas

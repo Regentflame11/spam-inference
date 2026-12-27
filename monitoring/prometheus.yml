@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 5s
+  scrape_timeout: 3s
+  evaluation_interval: 5s
+rule_files:
+  - alerts.yml
+scrape_configs:
+  - job_name: classifier
+    dns_sd_configs:
+      - names: [classifier-pods.spam-inference.svc.cluster.local]
+        type: A
+        port: 8000
+        refresh_interval: 5s
